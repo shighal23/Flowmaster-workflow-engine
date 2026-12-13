@@ -1,0 +1,33 @@
+# Root (FlowMaster/) me rakho. Run: docker compose up --build
+# MongoDB replica set me chalta hai, isliye Change Streams bhi kaam karte hain.
+services:
+  mongo:
+    image: mongo:7
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: >
+        mongosh --quiet --eval "try { rs.status().ok } catch (e) { rs.initiate({_id:'rs0',members:[{_id:0,host:'mongo:27017'}]}).ok }"
+      interval: 5s
+      timeout: 10s
+      retries: 10
+
+  backend:
+    build: .
+    ports:
+      - "5000:5000"
+    env_file: ./backend/.env
+    environment:
+      NODE_ENV: production
+      MONGO_URI: mongodb://mongo:27017/flowmaster?replicaSet=rs0
+      USE_CHANGE_STREAMS: "true"
+    depends_on:
+      mongo:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  mongo_data:

@@ -1,0 +1,11 @@
+{
+  "name": "flowmaster",
+  "private": true,
+  "scripts": {
+    "install:backend": "npm install --prefix backend",
+    "dev": "npm run dev --prefix backend",
+    "start": "npm run start --prefix backend",
+    "test": "npm test --prefix backend",
+    "seed": "npm run seed --prefix backend"
+  }
+}
